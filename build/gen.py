@@ -355,10 +355,12 @@ def publikasjoner(rest, en):
         filmer = ''
         if re.sub('<[^>]+>', '', tittel).strip() == 'openBIM Harmony':
             # lenken «Last ned openBIM Harmony her» manglet; nedlastingsknappen heter «Download» på begge språk
-            tekst = tekst.replace('Last ned openBIM Harmony her<br><br>', '')
+            for bort in ('Last ned openBIM Harmony her<br><br>', 'Download openBIM Harmony here<br><br>', 'POFIN er basert på openBIM Harmony. ', 'POFIN is based on openBIM Harmony. '):
+                tekst = tekst.replace(bort, '')
+            bilde = '/assets/oh_logo.svg'
             ll = ll.replace('>Last ned <svg', '>Download <svg')
-            filmer = ('<div class="pub-filmer">' + ''.join(
-                f'<figure>{yt_knapp(vid)}<figcaption>{navn}</figcaption></figure>'
+            filmer = ('<div class="pub-filmer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:22px">' + ''.join(
+                f'<figure style="margin:0">{yt_knapp(vid)}<figcaption style="font-size:14px;color:#5A6270;margin-top:6px">{navn}</figcaption></figure>'
                 for vid, navn in (('4AjCs_JLgHo', 'openBIM Harmony (2:48)'), ('XdY2byndENM', 'openBIM Harmony and oH Digital (3:30)'))) + '</div>')
         kort.append(f'<article class="pub"><div><h2>{tittel}</h2><p>{tekst}</p><div class="pub-lenker">{ll}</div>{filmer}</div><img loading="lazy" src="{bilde}" alt="{html.escape(re.sub("<[^>]+>", "", tittel))}"></article>')
     mmi_tekst = ('MMI, or Model Maturity Index (Norwegian: Modell Modenhets Indeks), describes the maturity of the objects in building models using agreed numerical codes. MMI is primarily a methodology for communication and management processes in the project phase and operational phase of a building.' if en else
