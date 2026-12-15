@@ -291,3 +291,5 @@ a.kort:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(6,7,27,.08);
   .kf-bokser.bred{grid-template-columns:1fr}
   .skjema{padding:24px}
 }
+
+.pub-filmer{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:22px}.pub-filmer figure{margin:0}.pub-filmer figcaption{font-size:14px;color:#5A6270;margin-top:6px}

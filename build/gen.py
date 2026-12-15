@@ -352,7 +352,15 @@ def publikasjoner(rest, en):
     for m in re.finditer(r'<p>(.*?)</p><p>(.*?)</p><img loading="lazy" src="([^"]+)" alt="[^"]*">((?:<a href="[^"]+"[^>]*>(?:<p>.*?</p>)+</a>)*)', resten):
         tittel, tekst, bilde, lenker = m.groups()
         ll = ''.join(f'<a class="last" href="{a}" target="_blank" rel="noopener">{re.findall(r"<p>(.*?)</p>", inner)[0]} <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg></a>' for a, inner in re.findall(r'<a href="([^"]+)"[^>]*>((?:<p>.*?</p>)+)</a>', lenker))
-        kort.append(f'<article class="pub"><div><h2>{tittel}</h2><p>{tekst}</p><div class="pub-lenker">{ll}</div></div><img loading="lazy" src="{bilde}" alt="{html.escape(re.sub("<[^>]+>", "", tittel))}"></article>')
+        filmer = ''
+        if re.sub('<[^>]+>', '', tittel).strip() == 'openBIM Harmony':
+            # lenken «Last ned openBIM Harmony her» manglet; nedlastingsknappen heter «Download» på begge språk
+            tekst = tekst.replace('Last ned openBIM Harmony her<br><br>', '')
+            ll = ll.replace('>Last ned <svg', '>Download <svg')
+            filmer = ('<div class="pub-filmer">' + ''.join(
+                f'<figure>{yt_knapp(vid)}<figcaption>{navn}</figcaption></figure>'
+                for vid, navn in (('4AjCs_JLgHo', 'openBIM Harmony (2:48)'), ('XdY2byndENM', 'openBIM Harmony and oH Digital (3:30)'))) + '</div>')
+        kort.append(f'<article class="pub"><div><h2>{tittel}</h2><p>{tekst}</p><div class="pub-lenker">{ll}</div>{filmer}</div><img loading="lazy" src="{bilde}" alt="{html.escape(re.sub("<[^>]+>", "", tittel))}"></article>')
     mmi_tekst = ('MMI, or Model Maturity Index (Norwegian: Modell Modenhets Indeks), describes the maturity of the objects in building models using agreed numerical codes. MMI is primarily a methodology for communication and management processes in the project phase and operational phase of a building.' if en else
                  'MMI, eller Modell Modenhets Indeks (eng. Model Maturity Index), beskriver modningsgraden av objektene i byggverksmodeller gjennom bruk av omforente tallkoder. MMI er først og fremst en metodikk for kommunikasjon og styringsprosesser i byggverkets prosjektfase og driftsfase.')
     last = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg>'
