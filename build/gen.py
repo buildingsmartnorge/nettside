@@ -207,6 +207,21 @@ def bytt_lenke(m, en):
 def yt_knapp(vid):
     return f'<button class="yt" data-id="{vid}" aria-label="Spill av video"><img loading="lazy" src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt=""></button>'
 
+POFIN_FILMER = (
+    ('KhREJsTtH2s', 'POFIN – felles BIM-krav fra avtale til drift', '3:23'),
+    ('bP-c8BcKsow', 'Hvorfor er BIM-krav så ofte uklare? Bakgrunnen for POFIN', '1:51'),
+    ('V4RsgUcTs2g', 'Hva er POFIN? BIM-krav kort forklart', '2:01'),
+    ('Vy54pPvR-uo', 'Uklare BIM-krav? Det finnes en løsning – POFIN', '0:18'),
+)
+
+def filmkort(filmer, en=False, norsk=False):
+    """YouTube-kort: miniatyr med avspillingsknapp, tittel og varighet under. Lastes først ved klikk (bsn.js)."""
+    tillegg = ', in Norwegian' if (en and norsk) else ''
+    bredde = 'min(100%,300px)' if len(filmer) == 4 else '220px'  # fire filmer: 2 x 2
+    return (f'<div class="pub-filmer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax({bredde},1fr));gap:16px;margin-top:22px">' + ''.join(
+        f'<figure style="margin:0">{yt_knapp(vid)}<figcaption style="font-size:14px;color:#5A6270;margin-top:6px">{html.escape(navn)} ({tid}{tillegg})</figcaption></figure>'
+        for vid, navn, tid in filmer) + '</div>')
+
 def rens(h, en):
     h = re.sub(r'<img src="([^"]+)" alt="([^"]*)">', bytt_bilde, h)
     h = re.sub(r'<a href="([^"]+)">', lambda m: bytt_lenke(m, en), h)
@@ -359,9 +374,9 @@ def publikasjoner(rest, en):
                 tekst = tekst.replace(bort, '')
             bilde = '/assets/oh_logo.svg'
             ll = ll.replace('>Last ned <svg', '>Download <svg')
-            filmer = ('<div class="pub-filmer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:22px">' + ''.join(
-                f'<figure style="margin:0">{yt_knapp(vid)}<figcaption style="font-size:14px;color:#5A6270;margin-top:6px">{navn}</figcaption></figure>'
-                for vid, navn in (('4AjCs_JLgHo', 'openBIM Harmony (2:48)'), ('XdY2byndENM', 'openBIM Harmony and oH Digital (3:30)'))) + '</div>')
+            filmer = filmkort((('4AjCs_JLgHo', 'openBIM Harmony', '2:48'), ('XdY2byndENM', 'openBIM Harmony and oH Digital', '3:30')))
+        if re.sub('<[^>]+>', '', tittel).strip() == 'POFIN 1.0':
+            filmer = filmkort(POFIN_FILMER, en, norsk=True)
         kort.append(f'<article class="pub"><div><h2>{tittel}</h2><p>{tekst}</p><div class="pub-lenker">{ll}</div>{filmer}</div><img loading="lazy" src="{bilde}" alt="{html.escape(re.sub("<[^>]+>", "", tittel))}"></article>')
     mmi_tekst = ('MMI, or Model Maturity Index (Norwegian: Modell Modenhets Indeks), describes the maturity of the objects in building models using agreed numerical codes. MMI is primarily a methodology for communication and management processes in the project phase and operational phase of a building.' if en else
                  'MMI, eller Modell Modenhets Indeks (eng. Model Maturity Index), beskriver modningsgraden av objektene i byggverksmodeller gjennom bruk av omforente tallkoder. MMI er først og fremst en metodikk for kommunikasjon og styringsprosesser i byggverkets prosjektfase og driftsfase.')
@@ -433,7 +448,14 @@ def generell(framer, h, en):
     if framer_no == '/standarder/publikasjoner-og-veiledninger':
         body = f'<section class="wrap sidetopp"><h1>{html.escape(tittel)}</h1></section>\n<section class="wrap innhold bred">{publikasjoner(rest, en)}</section>'
         return framer_no, tittel, besk, body
-    if framer_no == '/pofin': tittel = 'POFIN'
+    if framer_no == '/pofin':
+        tittel = 'POFIN'
+        # filmene først, deretter kartleggeren med egen overskrift
+        gml = '<p>Er prosjektet ditt klart for å ta i bruk POFIN? Test med vår kartlegger</p>'
+        assert gml in rest
+        ny = ('Is your project ready to adopt POFIN? Test it with our mapping tool.' if en else 'Er prosjektet ditt klart for å ta i bruk POFIN? Test med vår kartlegger.')
+        rest = rest.replace(gml, filmkort(POFIN_FILMER, en, norsk=True) +
+                            f'<h2 style="margin-top:48px">{"The POFIN mapping tool" if en else "POFIN-kartleggeren"}</h2><p>{ny}</p>', 1)
     bred = ''
     if framer_no == '/om-oss/vedtekter': rest = vedtekter(rest)
     if framer_no == '/om-oss/personvernserklaering': rest = personvern(rest)
