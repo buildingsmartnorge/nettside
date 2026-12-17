@@ -208,7 +208,7 @@ def yt_knapp(vid):
     return f'<button class="yt" data-id="{vid}" aria-label="Spill av video"><img loading="lazy" src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt=""></button>'
 
 POFIN_FILMER = (
-    ('KhREJsTtH2s', 'POFIN – felles BIM-krav fra avtale til drift', '3:23'),
+    ('5LsvRuuMxtY', 'POFIN – felles BIM-krav fra avtale til drift', '3:23'),
     ('bP-c8BcKsow', 'Hvorfor er BIM-krav så ofte uklare? Bakgrunnen for POFIN', '1:51'),
     ('V4RsgUcTs2g', 'Hva er POFIN? BIM-krav kort forklart', '2:01'),
     ('Vy54pPvR-uo', 'Uklare BIM-krav? Det finnes en løsning – POFIN', '0:18'),
